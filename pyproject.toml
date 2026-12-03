@@ -1,0 +1,44 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "samsung-monitor-control"
+version = "1.1.0"
+description = "Small GUI for Samsung Odyssey monitors over DDC/CI"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [
+    { name = "Baptiste Pierrat" },
+]
+keywords = ["samsung", "odyssey", "monitor", "ddc", "ddc-ci", "brightness", "linux"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: X11 Applications :: Qt",
+    "Intended Audience :: End Users/Desktop",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Topic :: Desktop Environment",
+    "Topic :: System :: Hardware",
+]
+dependencies = [
+    "PyQt6>=6.5",
+]
+
+[project.scripts]
+samsung-monitor-control = "samsung_monitor:main"
+
+[project.urls]
+Homepage = "https://github.com/touste/samsung-monitor-control"
+Issues = "https://github.com/touste/samsung-monitor-control/issues"
+
+[tool.setuptools]
+py-modules = ["samsung_monitor"]
+include-package-data = false
+
+[tool.setuptools.data-files]
+"share/applications" = ["packaging/samsung-monitor-control.desktop"]
+"share/icons/hicolor/scalable/apps" = ["assets/samsung-monitor-control.svg"]

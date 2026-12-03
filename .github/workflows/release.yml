@@ -1,0 +1,155 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version to build (without the leading v, e.g. 1.1.0)"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+env:
+  APP_NAME: samsung-monitor-control
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Determine version
+        id: version
+        shell: bash
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            VERSION="${{ inputs.version }}"
+          else
+            VERSION="${GITHUB_REF_NAME#v}"
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          sed -i -E "s/^version = \".*\"/version = \"${VERSION}\"/" pyproject.toml
+          sed -i -E "s/^APP_VERSION = \".*\"/APP_VERSION = \"${VERSION}\"/" samsung_monitor.py
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install build dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install "PyQt6>=6.5" pyinstaller build
+
+      - name: Build PyInstaller bundle
+        run: |
+          pyinstaller --noconfirm --clean samsung-monitor-control.spec
+          chmod -R go-w dist/samsung-monitor-control
+
+      - name: Build wheel and sdist
+        run: python -m build
+
+      - name: Build portable tarball
+        shell: bash
+        run: |
+          set -euo pipefail
+          chmod 0644 packaging/99-samsung-monitor-i2c.rules packaging/samsung-monitor-control.desktop \
+                      assets/samsung-monitor-control.svg README.md LICENSE
+          STAGE="dist/${APP_NAME}-${VERSION}-linux-x86_64"
+          rm -rf "$STAGE"
+          mkdir -p "$STAGE/app"
+          cp -a "dist/${APP_NAME}/." "$STAGE/app/"
+          cp packaging/install-binary.sh "$STAGE/install.sh"
+          cp packaging/install-udev.sh "$STAGE/install-udev.sh"
+          cp packaging/99-samsung-monitor-i2c.rules "$STAGE/"
+          cp packaging/samsung-monitor-control.desktop "$STAGE/"
+          cp assets/samsung-monitor-control.svg "$STAGE/"
+          cp README.md LICENSE "$STAGE/"
+          chmod +x "$STAGE/install.sh" "$STAGE/install-udev.sh" "$STAGE/app/${APP_NAME}"
+          tar -C dist -czf "dist/${APP_NAME}-${VERSION}-linux-x86_64.tar.gz" "$(basename "$STAGE")"
+
+      - name: Build AppImage
+        shell: bash
+        run: |
+          set -euo pipefail
+          APPDIR="dist/AppDir"
+          rm -rf "$APPDIR"
+          mkdir -p "$APPDIR/usr/bin" "$APPDIR/usr/lib" \
+                   "$APPDIR/usr/share/icons/hicolor/scalable/apps" \
+                   "$APPDIR/usr/share/applications"
+          cp -a "dist/${APP_NAME}" "$APPDIR/usr/lib/${APP_NAME}"
+          cat > "$APPDIR/AppRun" <<'EOF'
+          #!/bin/sh
+          HERE="$(dirname "$(readlink -f "$0")")"
+          PLUGINS="$HERE/usr/lib/samsung-monitor-control/_internal/PyQt6/Qt6/plugins"
+          export QT_PLUGIN_PATH="$PLUGINS"
+          export QT_QPA_PLATFORM_PLUGIN_PATH="$PLUGINS/platforms"
+          exec "$HERE/usr/lib/samsung-monitor-control/samsung-monitor-control" "$@"
+          EOF
+          chmod +x "$APPDIR/AppRun"
+          cp packaging/samsung-monitor-control.desktop "$APPDIR/${APP_NAME}.desktop"
+          cp assets/samsung-monitor-control.svg "$APPDIR/${APP_NAME}.svg"
+          cp assets/samsung-monitor-control.svg \
+             "$APPDIR/usr/share/icons/hicolor/scalable/apps/${APP_NAME}.svg"
+          curl -L --fail -o appimagetool \
+            "https://github.com/AppImage/AppImageKit/releases/download/continuous/appimagetool-x86_64.AppImage"
+          chmod +x appimagetool
+          ARCH=x86_64 ./appimagetool --appimage-extract-and-run "$APPDIR" \
+            "dist/${APP_NAME}-${VERSION}-x86_64.AppImage"
+
+      - name: Build deb and rpm
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -L --fail -o nfpm.tgz \
+            "https://github.com/goreleaser/nfpm/releases/download/v2.49.0/nfpm_2.49.0_Linux_x86_64.tar.gz"
+          tar -xzf nfpm.tgz nfpm
+          for pkg in deb rpm; do
+            if [ "$pkg" = "deb" ]; then
+              ARCH=amd64
+            else
+              ARCH=x86_64
+            fi
+            sed -e "s|__VERSION__|${VERSION}|g" \
+                -e "s|__ARCH__|${ARCH}|g" \
+                packaging/nfpm.yaml.in > "nfpm-${pkg}.yaml"
+            ./nfpm package -f "nfpm-${pkg}.yaml" -p "$pkg" -t dist/
+          done
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-files
+          path: |
+            dist/*.deb
+            dist/*.rpm
+            dist/*.AppImage
+            dist/*.tar.gz
+            dist/*.whl
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-files
+          path: dist
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ needs.build.outputs.version }}
+          target_commitish: ${{ github.sha }}
+          generate_release_notes: true
+          files: |
+            dist/*.deb
+            dist/*.rpm
+            dist/*.AppImage
+            dist/*.tar.gz
+            dist/*.whl

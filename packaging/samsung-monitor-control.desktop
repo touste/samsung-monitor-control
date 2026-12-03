@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Samsung Monitor Control
+GenericName=Monitor Controls
+Comment=Control Samsung Odyssey brightness, picture modes, HDR, game and input settings
+Exec=samsung-monitor-control
+Icon=samsung-monitor-control
+Terminal=false
+Categories=Utility;Settings;HardwareSettings;
+Keywords=monitor;display;brightness;ddc;ddc/ci;samsung;odyssey;
+StartupNotify=true
+StartupWMClass=samsung_monitor.py

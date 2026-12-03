@@ -1,0 +1,36 @@
+name: samsung-monitor-control
+arch: __ARCH__
+platform: linux
+version: "__VERSION__"
+release: "1"
+section: utils
+priority: optional
+maintainer: Baptiste Pierrat <pierrat@emse.fr>
+description: |
+  Small GUI for Samsung Odyssey monitors over DDC/CI.
+  Controls brightness, contrast, picture modes, DisplayHDR, game settings,
+  input, volume, white balance and saved presets. Works through DisplayPort
+  MST docks where ddcutil's combined I2C transaction fails.
+vendor: Baptiste Pierrat
+homepage: https://github.com/touste/samsung-monitor-control
+license: MIT
+contents:
+  - src: dist/samsung-monitor-control
+    dst: /opt/samsung-monitor-control
+    type: tree
+  - src: packaging/samsung-monitor-control-wrapper
+    dst: /usr/bin/samsung-monitor-control
+    file_info:
+      mode: 0755
+  - src: packaging/samsung-monitor-control.desktop
+    dst: /usr/share/applications/samsung-monitor-control.desktop
+  - src: assets/samsung-monitor-control.svg
+    dst: /usr/share/icons/hicolor/scalable/apps/samsung-monitor-control.svg
+  - src: packaging/99-samsung-monitor-i2c.rules
+    dst: /usr/lib/udev/rules.d/99-samsung-monitor-i2c.rules
+  - src: LICENSE
+    dst: /usr/share/doc/samsung-monitor-control/copyright
+  - src: README.md
+    dst: /usr/share/doc/samsung-monitor-control/README.md
+scripts:
+  postinstall: packaging/postinstall.sh
