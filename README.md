@@ -34,7 +34,8 @@ Download the latest files from the
 | System | File | Install |
 |---|---|---|
 | Debian / Ubuntu / Mint | `*.deb` | `sudo apt install ./samsung-monitor-control_*.deb` |
-| Fedora / RHEL / openSUSE | `*.rpm` | `sudo dnf install ./samsung-monitor-control-*.rpm` |
+| Fedora / RHEL | `*.rpm` | `sudo dnf install ./samsung-monitor-control-*.rpm` |
+| openSUSE | `*.rpm` | `sudo zypper install ./samsung-monitor-control-*.rpm` |
 | Any modern distribution | `*x86_64.AppImage` | `chmod +x ...AppImage && ./...AppImage` |
 | Any modern distribution | `*linux-x86_64.tar.gz` | extract, then `./install.sh --udev` |
 | Python 3.10+ | `*.whl` | `pipx install ./samsung_monitor_control-*.whl` |
