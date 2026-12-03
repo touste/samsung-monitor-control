@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.1 — 2026-12-03
+
+- Package metadata: require glibc 2.35+ on deb/rpm; install Qt system
+  libraries in CI before running tests.
+
 ## 1.1.0 — 2026-12-03
 
 - Initial public release.

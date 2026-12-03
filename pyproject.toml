@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "samsung-monitor-control"
-version = "1.1.0"
+version = "1.1.1"
 description = "Small GUI for Samsung Odyssey monitors over DDC/CI"
 readme = "README.md"
 requires-python = ">=3.10"

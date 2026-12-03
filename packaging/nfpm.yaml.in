@@ -32,5 +32,12 @@ contents:
     dst: /usr/share/doc/samsung-monitor-control/copyright
   - src: README.md
     dst: /usr/share/doc/samsung-monitor-control/README.md
+overrides:
+  deb:
+    depends:
+      - libc6 (>= 2.35)
+  rpm:
+    depends:
+      - glibc >= 2.35
 scripts:
   postinstall: packaging/postinstall.sh
