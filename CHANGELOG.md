@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.1.2 — 2026-12-04
 
 - Fix picture-mode codes: DisplayHDR is VCP `0x2D = 0x0103` (259) on OLED
   models such as the Odyssey G73SH, and quick modes now use the active PC/AV
