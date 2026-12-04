@@ -572,6 +572,11 @@ class PresetStore:
 # Feature tables
 # ---------------------------------------------------------------------------
 
+# Samsung uses the PC/AV picture-mode table from the monitor's protocol for
+# values 0-9/10, but the OLED models (for example the Odyssey G73SH) report
+# DisplayHDR with the 16-bit value 0x0103 instead of the old pseudo-index 11.
+DISPLAYHDR_MODE = 0x0103
+
 PICTURE_MODES_PC = {
     0: "Entertain",
     1: "Graphic",
@@ -583,8 +588,7 @@ PICTURE_MODES_PC = {
     7: "Sports",
     8: "Original",
     9: "Custom",
-    10: "Movie / Cinema",
-    11: "DisplayHDR",
+    DISPLAYHDR_MODE: "DisplayHDR",
 }
 PICTURE_MODES_AV = {
     0: "Dynamic",
@@ -598,7 +602,7 @@ PICTURE_MODES_AV = {
     8: "Sports",
     9: "Original",
     10: "Custom",
-    11: "DisplayHDR",
+    DISPLAYHDR_MODE: "DisplayHDR",
 }
 COLOR_TONES = {0: "Cool", 1: "Standard", 2: "Warm 1", 3: "Warm 2", 4: "Natural"}
 EYE_SAVER = {0: "Off", 1: "Low", 2: "High"}
@@ -930,7 +934,8 @@ class MainWindow(QMainWindow):
         hdr = QGroupBox("HDR")
         hdr_layout = QVBoxLayout(hdr)
         hdr_note = QLabel(
-            "The monitor exposes a <b>DisplayHDR</b> picture mode (VCP 0x2D = 11). "
+            "The monitor exposes a <b>DisplayHDR</b> picture mode "
+            "(VCP 0x2D = 0x0103 on OLED models such as the G73SH). "
             "Use it when you want the monitor's HDR preset. HDR Tone Mapping and "
             "Peak Brightness are OSD-only; they are not exposed over DDC/CI."
         )
@@ -938,9 +943,11 @@ class MainWindow(QMainWindow):
         hdr_note.setStyleSheet(self._muted())
         hdr_buttons = QHBoxLayout()
         self.hdr_button = QPushButton("Enable DisplayHDR")
-        self.hdr_button.clicked.connect(lambda: self._set_picture_mode(11))
+        self.hdr_button.clicked.connect(lambda: self._set_picture_mode(DISPLAYHDR_MODE))
         self.sdr_button = QPushButton("Back to Custom")
-        self.sdr_button.clicked.connect(lambda: self._set_picture_mode(9))
+        self.sdr_button.clicked.connect(
+            lambda: self._set_picture_mode_label("Custom")
+        )
         hdr_buttons.addWidget(self.hdr_button)
         hdr_buttons.addWidget(self.sdr_button)
         hdr_buttons.addStretch(1)
@@ -965,13 +972,15 @@ class MainWindow(QMainWindow):
 
         quick = QGroupBox("Quick picture modes")
         quick_layout = QGridLayout(quick)
-        for index, (value, label) in enumerate(
-            [(3, "Game Standard"), (6, "FPS"), (5, "RTS"), (4, "RPG"), (11, "DisplayHDR")]
+        for index, label in enumerate(
+            ["Game Standard", "FPS", "RTS", "RPG", "DisplayHDR"]
         ):
             button = QPushButton(label)
             button.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
             button.setMinimumHeight(32)
-            button.clicked.connect(lambda _=False, v=value: self._set_picture_mode(v))
+            button.clicked.connect(
+                lambda _=False, name=label: self._set_picture_mode_label(name)
+            )
             quick_layout.addWidget(button, index // 3, index % 3)
         layout.addWidget(quick)
 
@@ -1359,6 +1368,17 @@ class MainWindow(QMainWindow):
         self.banner.setText(f"Could not write the setting: {message}")
         self.banner.show()
 
+    def _picture_mode_value(self, label: str) -> Optional[int]:
+        for value, text in self.picture_modes.items():
+            if text == label:
+                return value
+        return None
+
+    def _set_picture_mode_label(self, label: str) -> None:
+        value = self._picture_mode_value(label)
+        if value is not None:
+            self._set_picture_mode(value)
+
     def _set_picture_mode(self, value: int) -> None:
         self.picture_mode.combo.blockSignals(True)
         self.picture_mode.set_value(value)
@@ -1366,7 +1386,7 @@ class MainWindow(QMainWindow):
         self._write(0x2D, value)
 
     def _apply_game_setup(self) -> None:
-        self._set_picture_mode(3)
+        self._set_picture_mode_label("Game Standard")
         self.adaptive_sync.check.blockSignals(True)
         self.adaptive_sync.set_value(True)
         self.adaptive_sync.check.blockSignals(False)

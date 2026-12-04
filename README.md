@@ -93,10 +93,10 @@ Python 3.10+ and a working Qt/Wayland or X11 session.
 | Picture | Brightness | `0x10` |
 | Picture | Contrast | `0x12` |
 | Picture | Sharpness | `0x87` |
-| Picture | Picture mode (Entertain, Graphic, Eco, Game Standard, RPG, RTS, FPS, Sports, Original, Custom, DisplayHDR) | `0x2D` |
+| Picture | Picture mode (PC: Entertain, Graphic, Eco, Game Standard, RPG, RTS, FPS, Sports, Original, Custom; AV: Dynamic, Standard, Eco, Movie, Game Standard, RPG, RTS, FPS, Sports, Original, Custom; DisplayHDR) | `0x2D` |
 | Picture | Color tone (Cool / Standard / Warm 1 / Warm 2 / Natural) | `0x14` |
 | Picture | Eye Saver | `0x0A` |
-| HDR | **DisplayHDR** picture mode | `0x2D = 11` |
+| HDR | **DisplayHDR** picture mode | `0x2D = 0x0103` (259) |
 | Game | Black Equalizer | `0x2F` |
 | Game | Adaptive-Sync / FreeSync | `0xF2` |
 | Game | Quick modes: Game Standard, FPS, RTS, RPG | `0x2D` |
@@ -124,7 +124,8 @@ settings the monitor has disabled (the status bar reports how many).
 
 ### HDR / game mode notes
 
-* **HDR**: the monitor exposes a **DisplayHDR** picture mode (`0x2D = 11`). The
+* **HDR**: OLED models such as the G73SH expose a **DisplayHDR** picture mode
+  as `0x2D = 0x0103` (259). The
   HDR button selects it. `HDR Tone Mapping`, `Peak Brightness`, and `Dynamic
   Brightness` are OSD-only on this model and are not exposed over DDC/CI.
 * **Game mode**: there is no single "Game Mode" VCP. The equivalent is the

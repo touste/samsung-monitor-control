@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Fix picture-mode codes: DisplayHDR is VCP `0x2D = 0x0103` (259) on OLED
+  models such as the Odyssey G73SH, and quick modes now use the active PC/AV
+  table instead of hard-coded PC values.
+
 ## 1.1.1 — 2026-12-03
 
 - Package metadata: require glibc 2.35+ on deb/rpm; install Qt system
