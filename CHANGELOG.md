@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Refresh the picture settings automatically after changing the picture mode,
+  so brightness and the other per-mode values update without pressing
+  **Refresh**.
+
 ## 1.1.2 — 2026-12-04
 
 - Fix picture-mode codes: DisplayHDR is VCP `0x2D = 0x0103` (259) on OLED

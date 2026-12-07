@@ -1361,6 +1361,12 @@ class MainWindow(QMainWindow):
         if code == 0x0A:
             self._set_eye_saver_note(value in (1, 2))
             QTimer.singleShot(600, self._refresh_if_idle)
+        elif code == 0x2D:
+            # Changing the picture mode resets brightness, contrast, sharpness,
+            # colour tone and white balance to that mode's stored values.
+            # Read them back so the sliders reflect the monitor instead of the
+            # previous mode.
+            QTimer.singleShot(600, self._refresh_if_idle)
         self.status.setText(f"VCP 0x{code:02X} set to {value}.")
 
     def _write_failed(self, message: str) -> None:
@@ -1698,8 +1704,20 @@ class MainWindow(QMainWindow):
             timer.stop()
         self.pending.clear()
 
+    def _writes_pending(self) -> bool:
+        return bool(self.pending) or any(
+            timer.isActive() for timer in self.debounce.values()
+        )
+
     def _refresh_if_idle(self) -> None:
-        if not self.presets_busy and self.device is not None and self.refresh_button.isEnabled():
+        if self.presets_busy or self.device is None:
+            return
+        if self._writes_pending():
+            # A mode change can be followed by more setting writes.  Wait for
+            # them to reach the monitor before reading the new values back.
+            QTimer.singleShot(250, self._refresh_if_idle)
+            return
+        if self.refresh_button.isEnabled():
             self._refresh()
 
     # -- raw ---------------------------------------------------------------
