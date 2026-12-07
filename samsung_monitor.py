@@ -60,7 +60,7 @@ from PyQt6.QtWidgets import (
 )
 
 APP_NAME = "Samsung Monitor Control"
-APP_VERSION = "1.1.2"
+APP_VERSION = "1.1.3"
 I2C_SLAVE = 0x0703
 
 # ---------------------------------------------------------------------------

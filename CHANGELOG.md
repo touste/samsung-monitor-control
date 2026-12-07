@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.1.3 — 2026-12-07
 
 - Refresh the picture settings automatically after changing the picture mode,
   so brightness and the other per-mode values update without pressing
